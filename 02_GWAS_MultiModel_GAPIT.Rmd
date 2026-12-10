@@ -27,9 +27,9 @@ library(GAPIT)
 #GAPIT starts 
 ```{r}
 
-#setwd("C:\\Users\\naresh89\\Desktop\\My projects\\GWAS\\Analysis_2024\\BLINK_MLM")
-myY <- read.table("C:\\Users\\naresh89\\Desktop\\My projects\\gwas\\Seed image analysis\\blups\\blups.csv _phenotype.txt", head = TRUE)
-myG <- read.table("C:\\Users\\naresh89\\Desktop\\My projects\\gwas\\Seed image analysis\\blups\\blups.csv _genotype.hmp.txt", comment.char = "")
+# Run from the repository root. Inputs are read from data/. GAPIT writes results to the working directory.
+myY <- read.table(file.path("data", "blups.csv _phenotype.txt"), head = TRUE)
+myG <- read.table(file.path("data", "blups.csv _genotype.hmp.txt"), comment.char = "")
 
 #myG <- read.table("mdp_genotype_test.hmp.txt", head = FALSE)
 myGAPIT <- GAPIT(G=myG, output.numerical=TRUE)
@@ -37,10 +37,7 @@ myGD= myGAPIT$GD
 myGM= myGAPIT$GM
 
 
-#myGD=read.table("C:\\Users\\naresh89\\Desktop\\My projects\\GWAS\\Analysis_2024\\2023\\GAPIT.Genotype.Numerical.txt",head=T)
-#myGM=read.table("C:\\Users\\naresh89\\Desktop\\My projects\\GWAS\\Analysis_2024\\2023\\GAPIT.Genotype.map.txt",head=T)
 #Step 2: Run GAPIT
-#setwd("C:\\Users\\naresh89\\Desktop\\My projects\\GWAS\\Analysis_2024\\2023\\BLINK_farmCPU")
 myGAPIT <- GAPIT(
   Y=myY,
   GD=myGD,
@@ -51,5 +48,3 @@ myGAPIT <- GAPIT(
   model=c("BLINK", "MLM", "farmCPU")
   )
 ```
-
-`

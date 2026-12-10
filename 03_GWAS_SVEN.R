@@ -1,5 +1,7 @@
 # Define the file path
-file_path <- r"(C:\Users\naresh89\Desktop\My projects\gwas\Seed image analysis\GWAS_Weilv9\SVEN\sven_weilv9\seed_numerical.txt)"
+# Run from the repository root. Inputs are read from data/ and outputs are written to output/.
+dir.create("output", showWarnings = FALSE)
+file_path <- file.path("data", "seed_numerical.txt")
 gz_file_path <- paste0(file_path, ".gz")
 
 # Use gzfile to compress
@@ -18,7 +20,7 @@ getwd()
 # using gzip to save space on disk.
 
 # read the numeric genotype output from TASSEL
-snp = read.table("seed_numerical.txt.gz",header=T)
+snp = read.table(gz_file_path,header=T)
 dim(snp)
 snp$X.Marker.
 # The first column contains the name of the plants. Store the SNP values in X:
@@ -44,7 +46,7 @@ Z = Matrix(X[,mx],sparse = T)
 # we need these to make sure the phenotype values are correctly
 # matched with the genotypes.
 rownames(Z) <- snp$X.Marker.
-saveRDS(Z,file="zmat_sparse.rds")
+saveRDS(Z,file=file.path("output", "zmat_sparse.rds"))
 
 ##################
 # Check out SNP_to_X.r if you have not already
@@ -63,13 +65,13 @@ library(doParallel) # For parallelizing on Linux/Unix machines
 registerDoMC(cores = 1)
 
 # Load the BLUPs
-yy = read.csv("blues.csv _phenotype.csv")
+yy = read.csv(file.path("data", "blues.csv _phenotype.csv"))
 str(yy)
 dim(yy)
 dim(Z)
 # Load the numerical SNP matrix (the output of "SNP_to_X.r")
 # Note it's an RDS (single data object) file hence read using readRDS.
-Z = readRDS("zmat_sparse.rds")
+Z = readRDS(file.path("output", "zmat_sparse.rds"))
 
 #check if the rows of yy and rows of Z are aligned:
 all.equal(rownames(Z),yy$Taxa)
@@ -98,7 +100,7 @@ fits = foreach(ii = 2:ncol(Y),.packages = c("bravo","Matrix")) %dopar%
     return(fit)
   }
 # save the result
-saveRDS(object = fits,file="GWAS-results-1.rds")
+saveRDS(object = fits,file=file.path("output", "GWAS-results-1.rds"))
 
 rm(fits)
 
@@ -109,10 +111,10 @@ library(dplyr)
 library(tibble)
 ################
 # We need the marker matrix to get the SNP names
-Z <- readRDS("zmat_sparse.rds")
+Z <- readRDS(file.path("output", "zmat_sparse.rds"))
 snp.names <- colnames(Z)
 
-gwas <- readRDS("GWAS-results-1.rds")
+gwas <- readRDS(file.path("output", "GWAS-results-1.rds"))
 
 all_results <- lapply(seq_along(gwas), function(i) {
   model <- gwas[[i]]$model.wam
@@ -147,7 +149,7 @@ results_all <- bind_rows(all_results)
 # write to CSV
 write.csv(
   results_all,
-  file      = "SVEN_MIP_PVE_results_labda20_Dutta.csv",
+  file      = file.path("output", "SVEN_MIP_PVE_results_labda20_Dutta.csv"),
   row.names = FALSE
 )
 
@@ -160,8 +162,8 @@ library(tibble)
 library(Matrix) 
 
 # 1. Load Data
-Z <- readRDS("zmat_sparse.rds")
-gwas <- readRDS("GWAS-results-1.rds")
+Z <- readRDS(file.path("output", "zmat_sparse.rds"))
+gwas <- readRDS(file.path("output", "GWAS-results-1.rds"))
 
 # 2. Run Extraction Loop
 all_results <- lapply(seq_along(gwas), function(i) {
@@ -222,7 +224,7 @@ results_all <- bind_rows(all_results)
 if (nrow(results_all) > 0) {
   write.csv(
     results_all,
-    file      = "SVEN_MIP_PVE_results_lam20_Fixed.csv",
+    file      = file.path("output", "SVEN_MIP_PVE_results_lam20_Fixed.csv"),
     row.names = FALSE
   )
   cat("Success! Saved", nrow(results_all), "QTLs to 'SVEN_MIP_PVE_results_lam30_Fixed.csv'.\n")

@@ -3,7 +3,8 @@
 # ==============================================================================
 
 # 1. Setup and Libraries -------------------------------------------------------
-setwd("C:/Users/naresh89/Desktop/My projects/gwas/Seed image analysis/descriptive stats")
+# Run from the repository root. Inputs are read from data/ and outputs are written to output/.
+dir.create("output", showWarnings = FALSE)
 
 # Check if packages are installed, if not, install them
 required_packages <- c("lme4", "lmerTest", "emmeans", "readr", "dplyr", "car", "MASS", "openxlsx")
@@ -20,7 +21,7 @@ library(MASS)
 library(openxlsx)
 
 # 2. Load Data -----------------------------------------------------------------
-data <- read.xlsx("seed_traits_2022_24_final.xlsx")
+data <- read.xlsx(file.path("data", "seed_traits_2022_24_final.xlsx"))
 
 # Ensure factors are set correctly
 data$line <- as.factor(data$line)
@@ -211,7 +212,7 @@ for (trait in traits) {
 print(processing_summary)
 
 # Save to CSV
-write.csv(processing_summary, "Data_Processing_Summary.csv", row.names = FALSE)
+write.csv(processing_summary, file.path("output", "Data_Processing_Summary.csv"), row.names = FALSE)
 
 cat("\nSummary saved to 'Data_Processing_Summary.csv'\n")
 # 4. Merge and Save ------------------------------------------------------------
@@ -224,7 +225,7 @@ final_blues <- Reduce(function(x, y) merge(x, y, by = "line", all = TRUE), blues
 print(head(final_blues))
 
 # Save to CSV
-output_filename <- "Seed_Size_GWAS_BLUEs_Feb.csv"
+output_filename <- file.path("output", "Seed_Size_GWAS_BLUEs_Feb.csv")
 write.csv(final_blues, output_filename, row.names = FALSE)
 
 cat(paste0("\nAnalysis Complete. BLUEs saved to: ", output_filename, "\n"))
@@ -270,7 +271,7 @@ addWorksheet(wb, "Descriptive Stats")
 writeData(wb, "Descriptive Stats", desc_stats)
 
 # Save the workbook
-saveWorkbook(wb, "Seed_Size_GWAS_Results_Feb_Complete.xlsx", overwrite = TRUE)
+saveWorkbook(wb, file.path("output", "Seed_Size_GWAS_Results_Feb_Complete.xlsx"), overwrite = TRUE)
 
 cat(paste0("\nSuccess! Stats and BLUEs saved to: Seed_Size_GWAS_Results_Complete.xlsx\n"))
 # ==============================================================================
@@ -350,6 +351,6 @@ addWorksheet(wb, "Heritability & Variances")
 writeData(wb, "Heritability & Variances", h2_table_corrected)
 
 # Save the workbook
-saveWorkbook(wb, "Seed_Size_GWAS_Results_Feb_Complete.xlsx", overwrite = TRUE)
+saveWorkbook(wb, file.path("output", "Seed_Size_GWAS_Results_Feb_Complete.xlsx"), overwrite = TRUE)
 
 cat("\n✅ Success! All results (BLUEs, Stats, Heritability) are saved.\n")

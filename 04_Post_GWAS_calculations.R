@@ -6,9 +6,9 @@ library(tidyr)
 # ==============================================================================
 # 1. File Paths (Updated to your specific location)
 # ==============================================================================
-gwas_file   <- "C:/Users/naresh89/Desktop/My projects/gwas/Seed image analysis/manuscript/weilv9_results/GWAS_results_four_models.csv"
-pheno_file  <- "C:/Users/naresh89/Desktop/My projects/gwas/Seed image analysis/manuscript/weilv9_results/blues.csv _phenotype.csv"
-geno_file   <- "C:/Users/naresh89/Desktop/My projects/gwas/Seed image analysis/manuscript/weilv9_results/blues.csv _genotype.txt"
+gwas_file   <- file.path("data", "GWAS_results_four_models.csv")
+pheno_file  <- file.path("data", "blues.csv _phenotype.csv")
+geno_file   <- file.path("data", "blues.csv _genotype.txt")
 
 # ==============================================================================
 # 2. Load Data
@@ -110,7 +110,8 @@ for(i in 1:nrow(gwas_results)) {
 # ==============================================================================
 # 5. Save Results
 # ==============================================================================
-output_file <- "C:/Users/naresh89/Desktop/My projects/gwas/Seed image analysis/manuscript/weilv9_results/GWAS_results_with_Stats.csv"
+dir.create("output", showWarnings = FALSE)
+output_file <- file.path("output", "GWAS_results_with_Stats.csv")
 write.csv(gwas_results, output_file, row.names = FALSE)
 
 cat("Done! Results saved to:", output_file, "\n")

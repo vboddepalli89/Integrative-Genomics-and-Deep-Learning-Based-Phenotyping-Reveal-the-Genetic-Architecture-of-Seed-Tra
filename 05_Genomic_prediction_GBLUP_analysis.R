@@ -23,7 +23,7 @@ cat("Number of available cores:", detectCores(), "\n")
 # 2. Data Import and Preparation
 # ------------------------------------------------------------------------------
 # Load Genotype Data
-geno_raw <- read.table("seed_numerical.txt", header = TRUE, sep = "\t", row.names = 1, check.names = FALSE)
+geno_raw <- read.table(file.path("data", "seed_numerical.txt"), header = TRUE, sep = "\t", row.names = 1, check.names = FALSE)
 cat("Original genotype dimensions:", dim(geno_raw), "\n")
 
 # Convert to numeric matrix
@@ -31,12 +31,12 @@ X <- apply(as.matrix(geno_raw), 2, as.numeric)
 rownames(X) <- rownames(geno_raw)
 
 # Load Phenotype Data (BLUEs)
-blues <- read.csv("blues.csv", stringsAsFactors = FALSE)
+blues <- read.csv(file.path("data", "blues.csv"), stringsAsFactors = FALSE)
 cat("Phenotype dimensions:", dim(blues), "\n")
 cat("Phenotype traits:", colnames(blues)[-1], "\n")
 
 # Load Trait-Specific Significant SNPs (GWAS output)
-snps_all <- read.csv("sig_snps_3.csv", stringsAsFactors = FALSE)
+snps_all <- read.csv(file.path("data", "sig_snps_3.csv"), stringsAsFactors = FALSE)
 
 # Match Taxa between Genotype and Phenotype
 common_genos <- intersect(rownames(X), blues$Taxa)
@@ -245,13 +245,14 @@ p_ci <- ggplot(ci_long, aes(x = reorder(Trait, CI), y = CI, fill = Model)) +
 # Combine and Save Plot
 combined_plot <- p_acc / p_ci
 print(combined_plot)
-ggsave("Combined_GP_Comparison_Plot.jpg", plot = combined_plot, width = 10, height = 12, dpi = 300)
+dir.create("output", showWarnings = FALSE)
+ggsave(file.path("output", "Combined_GP_Comparison_Plot.jpg"), plot = combined_plot, width = 10, height = 12, dpi = 300)
 
 # ------------------------------------------------------------------------------
 # 10. Save CSV Exports
 # ------------------------------------------------------------------------------
 timestamp <- format(Sys.time(), "%Y-%m-%d_%H%M")
-write.csv(comp_tbl, paste0("GP_Accuracy_Summary_Comparison_", timestamp, ".csv"), row.names = FALSE)
-write.csv(ci_results, paste0("GP_Coincidence_Index_Comparison_", timestamp, ".csv"), row.names = FALSE)
+write.csv(comp_tbl, file.path("output", paste0("GP_Accuracy_Summary_Comparison_", timestamp, ".csv")), row.names = FALSE)
+write.csv(ci_results, file.path("output", paste0("GP_Coincidence_Index_Comparison_", timestamp, ".csv")), row.names = FALSE)
 
 cat("\nPipeline complete! Total time:", round(difftime(Sys.time(), start.time, units = "mins"), 2), "minutes\n")
